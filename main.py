@@ -12,7 +12,7 @@ port = 5000
 
 try:
     client = Client(host, port)
-except ConnectionRefusedError as e:
+except ConnectionRefusedError:
     print("Server is not in_game or in_lobby is full")
     sys.exit()
 
@@ -410,15 +410,13 @@ map_system = MapSystem(1280, 800, obstacles, spawn_zone)
 
 def handle_player(_player, mod):
     _player.rect.x += (_player.right - _player.left) * (_player.speed * mod)* dt
-    if _player.rect.x < 0:
-        _player.rect.x = 0
+    _player.rect.x = max(_player.rect.x, 0)
     if _player.rect.x + 32 > 1280:
         _player.rect.x = 1280 - 32
     adjust_horizontal(_player, map_system.obstacles)
 
     _player.rect.y += (_player.down - _player.up) * (_player.speed * mod) * dt
-    if _player.rect.y < 0:
-        _player.rect.y = 0
+    _player.rect.y = max(_player.rect.y, 0)
     if _player.rect.y + 32 > 800:
         _player.rect.y = 800 - 32
     adjust_vertical(_player, map_system.obstacles)

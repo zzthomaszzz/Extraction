@@ -1,5 +1,6 @@
 import pygame
 
+
 class Node:
     def __init__(self, x, y, size, traversable = 1, spawn = 0):
         self.size = size

@@ -1,6 +1,9 @@
-import pygame
-from node import Node
 import math
+
+import pygame
+
+from node import Node
+
 
 class MapSystem:
     def __init__(self, sizeX, sizeY, obstacles, spawn):
@@ -78,24 +81,23 @@ class MapSystem:
     def handle_fog(self, origin_node, vision):
         for _node in self.discovered_nodes:
             _node.discovered = 0
+        self.discovered_nodes = []
         self._handle_fog(origin_node, vision, origin_node)
 
     def _handle_fog(self, node, vision, originNode):
-        dist = math.hypot(node.rect.centerx - originNode.rect.centerx, node.rect.centery - originNode.rect.centery)
-        adj = self.get_adjacent(node)
-        if not node.discovered:
-            if dist <= vision:
-                node.discovered = 1
-                for _obstacle in self.obstacles:
-                    if _obstacle.clipline(node.rect.centerx, node.rect.centery, originNode.rect.centerx, originNode.rect.centery):
-                        if node.traversable:
-                            node.discovered = 0
-                            break
-                if node.discovered:
-                    self.discovered_nodes.append(node)
-                    for _node in adj:
-                        if not _node.discovered:
-                            self._handle_fog(_node, vision, originNode)
+        distToPlayer = math.hypot(node.rect.centerx - originNode.rect.centerx, node.rect.centery - originNode.rect.centery)
+        if not node.discovered and distToPlayer <= vision:
+            node.discovered = 1
+            for _obstacle in self.obstacles:
+                if _obstacle.clipline(node.rect.centerx, node.rect.centery, originNode.rect.centerx, originNode.rect.centery):
+                    if node.traversable:
+                        node.discovered = 0
+                        break
+            if node.discovered:
+                self.discovered_nodes.append(node)
+                for _node in self.get_adjacent(node):
+                    if not _node.discovered:
+                        self._handle_fog(_node, vision, originNode)
 
 
     def getEntityNode(self, _entity):

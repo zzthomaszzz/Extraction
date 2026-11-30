@@ -1,8 +1,8 @@
+import pickle
+import random
 import socket
 import sys
 import threading
-import pickle
-import random
 
 MAX_PLAYER = 6
 
@@ -18,7 +18,6 @@ FINISH_FLAG = False
 
 def handle_client(client, address, _id):
     print(f"Accepted connection from {address}, id: {_id}")
-    #
     current_players.append(_id)
     lobby_packet["ready"][_id] = False
 
@@ -80,19 +79,17 @@ def process_data(data, _id):
             return lobby_packet
 
         case "packet":
+            global FINISH_FLAG
             if data[1]["point"] != 0:
                 team_1 = lobby_packet["team 1"]
                 team_2 = lobby_packet["team 2"]
                 if _id in team_1:
                     game_packet["team 1"] += data[1]["point"]
-                    if game_packet["team 1"] < 0:
-                        game_packet["team 1"] = 0
+                    game_packet["team 1"] = max(game_packet["team 1"], 0)
                 elif _id in team_2:
                     game_packet["team 2"] += data[1]["point"]
-                    if game_packet["team 2"] < 0:
-                        game_packet["team 2"] = 0
+                    game_packet["team 2"] = max(game_packet["team 2"], 0)
                 if game_packet["team 2"] >= 100 or game_packet["team 1"] >= 100 and not FINISH_FLAG:
-                    global FINISH_FLAG
                     FINISH_FLAG = True
                     print("Game finished")
                     print(lobby_packet)
@@ -128,7 +125,7 @@ def start_server():
         client_id = random.choice(available_id)
         try:
             client_socket, addr = server_socket.accept()
-        except socket.timeout:
+        except TimeoutError:
             continue
         client_thread = threading.Thread(target=handle_client, args=(client_socket, addr, client_id))
         client_thread.start()

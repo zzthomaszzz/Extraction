@@ -113,8 +113,7 @@ class Player:
 
     def heal(self,value):
         self.health += value
-        if self.health > self.max_health:
-            self.health = self.max_health
+        self.health = min(self.health, self.max_health)
 
     def set_speed(self, value):
         self.speed = value
@@ -188,9 +187,7 @@ class Soldier(Player):
     def update_projectile(self, dt, obstacles):
         for bullet in self.projectile:
             bullet.update(dt)
-            if bullet.rect.x < 0 or bullet.rect.x + bullet.rect.width > 1280 or bullet.rect.y < 0 or bullet.rect.y + bullet.rect.height > 800:
-                self.projectile.remove(bullet)
-            elif bullet.rect.collidelist(obstacles) != -1:
+            if bullet.rect.x < 0 or bullet.rect.x + bullet.rect.width > 1280 or bullet.rect.y < 0 or bullet.rect.y + bullet.rect.height > 800 or bullet.rect.collidelist(obstacles) != -1:
                 self.projectile.remove(bullet)
 
     def update(self, dt):
@@ -328,8 +325,7 @@ class Alien(Player):
             self.health -= value * self.damage_reduction
         else:
             self.health += value
-            if self.health > alien_health:
-                self.health = alien_health
+            self.health = min(self.health, alien_health)
 
     def update(self, dt):
         if self.isAttacking:
@@ -417,12 +413,11 @@ class Mage(Player):
             self.primary_state = 1
 
     def secondary(self,node):
-        if not self.isCooldown:
-            if node.traversable == 1:
-                dist = math.hypot(node.rect.centerx - self.rect.centerx, node.rect.centery - self.rect.centery)
-                if dist <self.max_teleport_distance:
-                    self.rect.center = node.rect.center
-                    self.isCooldown = True
+        if not self.isCooldown and node.traversable:
+            dist = math.hypot(node.rect.centerx - self.rect.centerx, node.rect.centery - self.rect.centery)
+            if dist <self.max_teleport_distance:
+                self.rect.center = node.rect.center
+                self.isCooldown = True
 
     def get_damage_dealt(self, enemy, position):
         damage = []
@@ -543,10 +538,9 @@ class MedicSniper(Player):
                 rect = pygame.rect.Rect(x, y, 32, 32)
                 proj_list = self.projectile
                 for proj in proj_list:
-                    if proj.id == 2:
-                        if rect.clipline(proj.get_trace_line()):
-                            damage.append([key, proj.damage])
-                            self.projectile.remove(proj)
+                    if proj.id == 2 and rect.clipline(proj.get_trace_line()):
+                        damage.append([key, proj.damage])
+                        self.projectile.remove(proj)
         return damage
 
     def get_heal_applied(self, ally, position):
@@ -614,10 +608,7 @@ class MedicSniper(Player):
     def update_projectile(self, dt, obstacles):
         for bullet in self.projectile:
             update_flag = 1
-            if bullet.rect.x < 0 or bullet.rect.x + bullet.rect.width > 1280 or bullet.rect.y < 0 or bullet.rect.y + bullet.rect.height > 800:
-                self.projectile.remove(bullet)
-                update_flag = 0
-            elif bullet.rect.collidelist(obstacles) != -1:
+            if bullet.rect.x < 0 or bullet.rect.x + bullet.rect.width > 1280 or bullet.rect.y < 0 or bullet.rect.y + bullet.rect.height > 800 or bullet.rect.collidelist(obstacles) != -1:
                 self.projectile.remove(bullet)
                 update_flag = 0
             elif bullet.id == 2:
