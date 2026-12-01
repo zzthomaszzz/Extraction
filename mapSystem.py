@@ -38,7 +38,7 @@ class MapSystem:
         for i in self.nodes:
             for node in i:
                 if not node.discovered and not node.isSpawn:
-                    pygame.draw.rect(pygame.display.get_surface(), "black", node.rect)
+                    pygame.draw.rect(pygame.display.get_surface(), "dark blue", node.rect, 2)
 
     def setSpawn(self):
         for item in self.nodes:
@@ -58,12 +58,14 @@ class MapSystem:
         x, y = round(node.grid_id[0]), round(node.grid_id[1])
         #Left
         try:
-            adj_node.append(self.nodes[y][x - 1])
+            if not x - 1 < 0:
+                adj_node.append(self.nodes[y][x - 1])
         except IndexError:
             pass
         #Top
         try:
-            adj_node.append(self.nodes[y - 1][x])
+            if not y - 1 < 0:
+                adj_node.append(self.nodes[y - 1][x])
         except IndexError:
             pass
         #Right

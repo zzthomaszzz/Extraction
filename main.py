@@ -465,6 +465,8 @@ win_condition = 100
 heal_zone_heal_per_second = 100
 point_per_second = 1
 
+grid_show = False
+
 in_game = True
 dt = 0
 client_tick = 0
@@ -645,6 +647,8 @@ while in_game:
             if event.key == pygame.K_ESCAPE:
                 pygame.quit()
                 sys.exit()
+            if event.key == pygame.K_k:
+                grid_show = True
         if event.type == pygame.KEYUP:
             if event.key == pygame.K_a:
                 player.left = 0
@@ -654,6 +658,8 @@ while in_game:
                 player.down = 0
             if event.key == pygame.K_w:
                 player.up = 0
+            if event.key == pygame.K_k:
+                grid_show = False
 
 
 ##########################################################
@@ -716,6 +722,11 @@ while in_game:
     pygame.draw.rect(screen, "green", current_hp_rect)
     #Drawing fog of war
     map_system.draw()
+
+    if grid_show:
+        for node in map_system.nodes:
+            for i in node:
+                pygame.draw.rect(pygame.display.get_surface(), "red", i.rect, 1)
 
     draw_progress_bar()
 
