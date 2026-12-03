@@ -33,3 +33,25 @@ while running:
     clock.tick(60)  # limits FPS to 60
 
 pygame.quit()
+
+
+
+d = 5 #Time elapsed in days
+
+
+
+
+timeElapsedInDays = 5
+
+
+
+
+def nuclear_time_bomb(items):
+    pass
+
+
+
+def delete_items(items):
+    pass
+
+

@@ -38,7 +38,7 @@ class MapSystem:
         for i in self.nodes:
             for node in i:
                 if not node.discovered and not node.isSpawn:
-                    pygame.draw.rect(pygame.display.get_surface(), "dark blue", node.rect, 2)
+                    pygame.draw.rect(pygame.display.get_surface(), "black", node.rect)
 
     def setSpawn(self):
         for item in self.nodes:
@@ -53,31 +53,28 @@ class MapSystem:
                     node.traversable = 0
                     self.non_traversable_nodes.append(node)
 
+    def is_out_of_bound(self, x, y):
+        if x < 0 or x >= len(self.nodes[0]):
+            return True
+        if y < 0 or y >= len(self.nodes):
+            return True
+        return False
+
     def get_adjacent(self, node):
         adj_node = []
         x, y = round(node.grid_id[0]), round(node.grid_id[1])
         #Left
-        try:
-            if not x - 1 < 0:
-                adj_node.append(self.nodes[y][x - 1])
-        except IndexError:
-            pass
+        if not self.is_out_of_bound(x - 1, y):
+            adj_node.append(self.nodes[y][x - 1])
         #Top
-        try:
-            if not y - 1 < 0:
-                adj_node.append(self.nodes[y - 1][x])
-        except IndexError:
-            pass
+        if not self.is_out_of_bound(x, y- 1):
+            adj_node.append(self.nodes[y - 1][x])
         #Right
-        try:
+        if not self.is_out_of_bound(x + 1, y):
             adj_node.append(self.nodes[y][x + 1])
-        except IndexError:
-            pass
         #Bottoms
-        try:
+        if not self.is_out_of_bound(x, y+ 1):
             adj_node.append(self.nodes[y + 1][x])
-        except IndexError:
-            pass
         return adj_node
 
     def handle_fog(self, origin_node, vision):
